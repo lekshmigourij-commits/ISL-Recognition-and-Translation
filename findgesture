@@ -1,0 +1,29 @@
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+print("Project folder:", ROOT)
+print("\nGesture data folders:")
+
+data_folder = ROOT / "gestre_data"
+
+if data_folder.exists():
+    for folder in sorted(data_folder.iterdir()):
+        if folder.is_dir():
+            count = len(list(folder.glob("*.npy")))
+            print(f"{folder.name}: {count} samples")
+else:
+    print("gestre_data folder not found")
+
+print("\nPossible collection scripts:")
+for path in ROOT.rglob("*.py"):
+    if any(p.lower() in {"isl_env", "venv", ".venv", "dist",
+                         "build", "__pycache__"}
+           for p in path.parts):
+        continue
+
+    name = path.name.lower()
+    if any(word in name for word in
+           ["collect", "data", "gesture", "train", "record"]):
+        print(path.relative_to(ROOT))

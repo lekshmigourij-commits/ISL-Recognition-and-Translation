@@ -1,0 +1,38 @@
+
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+
+ignored = {"isl_env", "venv", ".venv", "__pycache__"}
+extensions = {".npy", ".npz"}
+
+found = False
+
+for path in ROOT.rglob("*"):
+    if not path.is_file() or path.suffix.lower() not in extensions:
+        continue
+
+    if any(part in ignored for part in path.relative_to(ROOT).parts):
+        continue
+
+    found = True
+    print("\n" + "=" * 50)
+    print("File:", path.relative_to(ROOT))
+
+    try:
+        if path.suffix.lower() == ".npy":
+            data = np.load(path, allow_pickle=False)
+            print("Shape:", data.shape)
+            print("Data type:", data.dtype)
+        else:
+            with np.load(path, allow_pickle=False) as archive:
+                for key in archive.files:
+                    print(key, archive[key].shape,
+                          archive[key].dtype)
+    except Exception as e:
+        print("Error:", e)
+
+if not found:
+    print("No .npy or .npz dataset files found in the project.")
+    print("Your saved sequences may be in another folder.")
